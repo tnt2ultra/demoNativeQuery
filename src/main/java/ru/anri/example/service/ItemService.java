@@ -38,11 +38,12 @@ public class ItemService {
                     new TypeReference<List<Item>>() {}
             );
 
-            // Сохраняем с фиксированными ID
-            itemRepository.saveAll(items);
+            for (Item item : items) {
+                // Принудительно treat as NEW entity
+                entityManager.merge(item);
+            }
 
-            // Обновляем sequence
-            updateSequence();
+            updateSequence(); // если используете sequence
         } catch (IOException e) {
             throw new RuntimeException("Ошибка при загрузке данных из JSON", e);
         }
