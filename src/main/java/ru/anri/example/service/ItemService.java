@@ -39,26 +39,27 @@ public class ItemService {
             );
 
             for (Item item : items) {
-                // Принудительно treat as NEW entity
-                entityManager.merge(item);
+                entityManager.createNativeQuery("INSERT INTO items (id, name) VALUES (?, ?)")
+                        .setParameter(1, item.getId())
+                        .setParameter(2, item.getName())
+                        .executeUpdate();
             }
 
-            updateSequence(); // если используете sequence
+            // Обновить sequence, если используете GenerationType.SEQUENCE
+            updateSequence();
         } catch (IOException e) {
             throw new RuntimeException("Ошибка при загрузке данных из JSON", e);
         }
     }
 
     private void updateSequence() {
-        // Найдём максимальный ID
         Long maxId = itemRepository.maxId();
         if (maxId == null) maxId = 0L;
 
-        // Устанавливаем nextval(sequence) = maxId + 1
         String sql = "SELECT setval('item_id_seq', ?)";
         entityManager.createNativeQuery(sql)
                 .setParameter(1, maxId + 1)
-                .executeUpdate();
+                .getSingleResult(); // ✅ Правильно для SELECT
     }
 
     public Item createItemByName(String name) {
