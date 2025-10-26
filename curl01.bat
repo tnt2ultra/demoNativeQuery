@@ -1,0 +1,1 @@
+curl -X POST http://localhost:8080/api/items -H "Content-Type: application/json" -d '{"id": 4, "name": "Date"}'

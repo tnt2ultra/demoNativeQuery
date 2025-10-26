@@ -1,0 +1,50 @@
+package ru.anri.example.service;
+
+import ru.anri.example.model.Item;
+import ru.anri.example.repository.ItemRepository;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.IOException;
+import java.util.List;
+
+@Service
+public class ItemService {
+
+    private final ItemRepository itemRepository;
+    private final ObjectMapper objectMapper;
+
+    @Autowired
+    public ItemService(ItemRepository itemRepository, ObjectMapper objectMapper) {
+        this.itemRepository = itemRepository;
+        this.objectMapper = objectMapper;
+    }
+
+    @Transactional
+    public void loadItemsFromJson() {
+        try {
+            var resource = new ClassPathResource("data.json");
+            List<Item> items = objectMapper.readValue(
+                    resource.getInputStream(),
+                    new TypeReference<>() {}
+            );
+            itemRepository.saveAll(items);
+        } catch (IOException e) {
+            throw new RuntimeException("Ошибка при загрузке данных из JSON", e);
+        }
+    }
+
+    public void saveItem(Item item) {
+        if (item.getId() == null) {
+            throw new IllegalArgumentException("ID must not be null");
+        }
+        if (item.getName() == null || item.getName().isBlank()) {
+            throw new IllegalArgumentException("Name must not be blank");
+        }
+        itemRepository.save(item);
+    }
+}
