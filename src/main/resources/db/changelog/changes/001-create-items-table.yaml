@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: your-name
+
+      changes:
+        - createSequence:
+            sequenceName: item_id_seq
+            startValue: 1
+            incrementBy: 1
+            dataType: BIGINT
+
+        - createTable:
+            tableName: items
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  defaultValueSequenceNext: item_id_seq
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+      rollback:
+        - dropTable:
+            tableName: items
+        - dropSequence:
+            sequenceName: item_id_seq
